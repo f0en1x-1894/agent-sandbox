@@ -1,5 +1,7 @@
 # agent-sandbox
 
+English | [中文](README_zh.md)
+
 A catalog of container definitions for **sandboxed execution environments** — coding-agent runtimes, code interpreters, language sandboxes, and the like. Each container is a self-contained directory with a fixed layout; the repo root holds the shared tooling and conventions that tie them together.
 
 ## Mental model

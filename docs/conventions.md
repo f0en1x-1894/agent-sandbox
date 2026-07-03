@@ -1,6 +1,12 @@
 # Conventions
 
+English | [中文](zh/conventions.md)
+
 The contract every container in this repo follows. Keep it small and real — if a rule isn't earning its keep, delete it.
+
+## Documentation language
+
+Docs are **English-primary**; Chinese mirrors live in `zh/<doc>.md` (same filename, language carried by the directory) and may lag the English source. Link the two at the top of each file (`English | [中文](zh/<doc>.md)` and `[English](../<doc>.md)`). Container `README.md` / `README_zh.md` keeps the suffix style — GitHub/tooling needs `README.md` at the dir root.
 
 ## Per-container layout
 
@@ -28,19 +34,31 @@ Required vs optional is the only distinction that matters. A minimal container i
 
 Don't dump everything at the directory root (the `tmp/` prototype does this — don't copy that habit).
 
-## Image naming
+## Naming
+
+Directory and image name follow `<family>-<runtime>[-<protocol>]`:
+
+- `family` — `agent` (LLM-driven coding agent) or `exec` (code execution runtime, no agency).
+- `runtime` — what runs (`claude-code`, `codex`, `opencode`, `python`, `code-interpreter`…). May itself contain hyphens.
+- `protocol` — the **access method** suffix. **agent containers always carry one**; **exec containers omit it** (their runtime implies the protocol). Values: `acp` / `cli` / `http`.
+
+The three access methods — ACP protocol, CLI command, HTTP interface — are defined in [`agent-access.md`](agent-access.md), along with which agent natively supports which. MCP and WebSocket are **not** access-method suffixes (see that doc's background).
+
+Examples: `agent-claude-code-acp`, `agent-codex-cli`, `agent-opencode-http`, `exec-python`, `exec-code-interpreter`.
+
+The image name mirrors the directory:
 
 ```
 ${REGISTRY:+$REGISTRY/}agent-sandbox/${NAME}:${TAG}
 ```
 
-- `NAME` — the directory name under `containers/`.
+- `NAME` — the directory name under `containers/` (the full `<family>-<runtime>[-<protocol>]`).
 - `TAG` — default `latest`. Use semver (`v0.1`, `v0.1.2`) for releases.
 - `REGISTRY` — optional. Empty for local builds; `ghcr.io/<owner>` for GitHub Container Registry, or your Aliyun ACR.
 
 Examples:
-- local: `agent-sandbox/coding-agent:latest`
-- GHCR: `ghcr.io/f0en1x-1894/agent-sandbox/coding-agent:v0.1`
+- local: `agent-sandbox/agent-claude-code-acp:latest`
+- GHCR: `ghcr.io/f0en1x-1894/agent-sandbox/agent-opencode-http:v0.1`
 
 ## Mirrors (`ARG USE_CN_MIRROR`)
 
