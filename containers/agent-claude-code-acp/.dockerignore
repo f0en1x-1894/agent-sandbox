@@ -1,0 +1,7 @@
+# Allowlist: only files the Dockerfile COPYs reach the build context.
+# host/ (ws-bridge.mjs) is host-side and never in the image.
+**
+!Dockerfile
+!scripts/entrypoint.sh
+!scripts/init-firewall.sh
+!src/acp-server.mjs

@@ -1,0 +1,53 @@
+# agent-claude-code-acp
+# Isolated Claude Code sandbox exposed over ACP (WebSocket :8080).
+#
+# Copy .env.example to .env and config/settings.example.json to
+# config/settings.json (fill in ANTHROPIC_AUTH_TOKEN) before `up`.
+
+services:
+  sandbox:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: agent-sandbox/agent-claude-code-acp:latest
+    container_name: agent-claude-code-acp
+    command: ["node", "/opt/acp-server/acp-server.mjs"]
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - ./projects/${PROJECT:-default}:/workspace:rw
+      - ./config/settings.json:/home/agent/.claude/settings.json:ro
+      - sandbox-claude-data:/home/agent/.claude/sessions:rw
+      # Host OpenClaw workspace for cross-container协作.
+      # Leave unset to use a local ./workspace-openclaw dir.
+      - ${OPENCLAW_WORKSPACE:-./workspace-openclaw}:/openclaw-workspace:rw
+    init: true
+    deploy:
+      resources:
+        limits:
+          cpus: "2"
+          memory: 4G
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    read_only: false
+    tmpfs:
+      - /tmp:exec
+    environment:
+      - ANTHROPIC_BASE_URL=${ANTHROPIC_BASE_URL:-https://api.deepseek.com/anthropic}
+      - ANTHROPIC_MODEL=${ANTHROPIC_MODEL:-deepseek-v4-pro}
+      - ANTHROPIC_SMALL_MODEL=${ANTHROPIC_SMALL_MODEL:-deepseek-v4-flash}
+      # ANTHROPIC_AUTH_TOKEN is injected by entrypoint from config/settings.json.
+    # Firewall (init-firewall.sh / iptables) needs NET_ADMIN + root; the container
+    # runs non-root by default, so it is NOT auto-wired. See README -> Security.
+    # cap_add:
+    #   - NET_ADMIN
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8080/health || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  sandbox-claude-data:

@@ -36,6 +36,7 @@ jobs:
       - uses: hadolint/hadolint-action@v3.1.0
         with:
           dockerfile: containers/${{ matrix.name }}/Dockerfile
+          config-file: .hadolint.yaml
       - name: Build
         run: docker build -t agent-sandbox/${{ matrix.name }}:ci containers/${{ matrix.name }}
       - name: Tests

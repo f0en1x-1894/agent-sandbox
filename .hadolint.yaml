@@ -1,0 +1,8 @@
+# hadolint config — relax style rules that don't fit this repo.
+# This repo uses latest/unpinned agent releases by design, so the
+# pin-versions rules are non-failing. Adjust if you pin for reproducibility.
+override:
+  style:
+    - DL3008   # Pin versions in apt — impractical for rolling agent releases
+    - DL3016   # Pin versions in npm — same
+    - DL3059   # Multiple consecutive RUN — intentional layering for cache
