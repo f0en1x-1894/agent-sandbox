@@ -1,0 +1,20 @@
+# Standalone local run for <name>. Copy from _template and edit.
+# Usage: docker compose up --build
+services:
+  sandbox:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: agent-sandbox/<name>:latest
+    container_name: <name>-sandbox
+    init: true
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    deploy:
+      resources:
+        limits:
+          cpus: "1"
+          memory: 1G
+    volumes:
+      - ./workspace:/workspace:rw

@@ -1,0 +1,5 @@
+# Allowlist dockerignore — only files listed here reach the build context.
+# Add one line for every file/dir your Dockerfile COPYs.
+**
+!Dockerfile
+!scripts/entrypoint.sh

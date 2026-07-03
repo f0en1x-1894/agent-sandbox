@@ -1,0 +1,56 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  # Discover container dirs (skip _template) and feed them to the build matrix.
+  discover:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.set.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: set
+        run: |
+          set -e
+          list=$(find containers -mindepth 2 -maxdepth 2 -name Dockerfile \
+            | sed 's#containers/\([^/]*\)/Dockerfile#\1#' \
+            | grep -v '^_' \
+            | jq -R . | jq -sc .)
+          echo "matrix=$list" >> "$GITHUB_OUTPUT"
+
+  # Per-container: lint Dockerfile, build (upstream mirrors), run smoke test.
+  build:
+    needs: discover
+    if: ${{ needs.discover.outputs.matrix != '[]' }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        name: ${{ fromJson(needs.discover.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hadolint/hadolint-action@v3.1.0
+        with:
+          dockerfile: containers/${{ matrix.name }}/Dockerfile
+      - name: Build
+        run: docker build -t agent-sandbox/${{ matrix.name }}:ci containers/${{ matrix.name }}
+      - name: Tests
+        working-directory: containers/${{ matrix.name }}
+        run: |
+          if [ -x tests/smoke.sh ]; then
+            TAG=ci SKIP_BUILD=1 bash tests/smoke.sh
+          fi
+
+  # Shell scripts across the whole repo.
+  shellcheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install shellcheck
+        run: sudo apt-get update && sudo apt-get install -y shellcheck
+      - name: shellcheck
+        run: ./scripts/lint.sh

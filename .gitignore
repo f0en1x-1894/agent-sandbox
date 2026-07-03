@@ -1,0 +1,28 @@
+# IDE / OS
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# Build artifacts
+build/
+*.tar
+*.tar.gz
+
+# Per-container local state: mounted workspaces and local config overrides
+containers/*/projects/
+containers/*/workspace/
+containers/*/config/settings.json
+containers/*/config/*.local.json
+
+# Secrets / env
+.env
+.env.local
+*.pem
+*.key
+*.crt
+
+# Logs
+*.log

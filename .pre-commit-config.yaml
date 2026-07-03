@@ -1,0 +1,31 @@
+# Pre-commit hooks.
+# Install:  pip install pre-commit && pre-commit install
+# Run once: pre-commit run --all-files
+#
+# hadolint and shellcheck must be on PATH for the local hooks below.
+# If they're missing, install them or skip with SKIP=hadolint,shellcheck.
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.6.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: mixed-line-ending
+      - id: check-merge-conflict
+      - id: check-yaml
+      - id: detect-private-key
+
+  - repo: local
+    hooks:
+      - id: hadolint
+        name: hadolint (Dockerfiles)
+        entry: hadolint
+        language: system
+        files: 'Dockerfile'
+        types: [dockerfile]
+      - id: shellcheck
+        name: shellcheck
+        entry: shellcheck
+        language: system
+        types: [shell]
