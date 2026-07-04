@@ -94,33 +94,33 @@ EOF
     done
 }
 
-# cmd_profiles: resolve and print the build-args that WOULD be applied for a
-# given container + tag, without invoking docker. Useful as a preview / debug
-# aid. Usage: cmd_profiles [--name NAME] [--tag TAG]
+# cmd_profiles: for each container that has a profiles.yaml, print
+# "<container>: <profile1>, <profile2>, …" (declared names only). yq-free and
+# docker-free; resolution of build-args is not part of this command.
 cmd_profiles() {
-    local name="" tag="latest"
-    while [ $# -gt 0 ]; do
-        case "$1" in
-            --name) name="$2"; shift 2 ;;
-            --tag) tag="$2"; shift 2 ;;
-            *) echo "profiles: unknown arg: $1" >&2; exit 1 ;;
-        esac
-    done
-    [ -n "$name" ] || { echo "profiles requires --name" >&2; exit 1; }
-
-    local dir="$CONTAINERS_DIR/$name"
-    [ -d "$dir" ] || { echo "no such container: $name" >&2; exit 1; }
-
-    local axes="$REPO_ROOT/shared/build-profiles/axes.yaml"
-    local args
-    args="$(resolve_build_args "$tag" "$dir" "$axes")" \
-        || { echo "profile resolve failed" >&2; exit 1; }
-
-    if [ -z "$args" ]; then
-        echo "(default profile — no build-args for $name:$tag)"
-    else
-        printf '%s\n' "$args"
-    fi
+    local name dir profiles_file names line printed=0
+    while IFS= read -r name; do
+        dir="$CONTAINERS_DIR/$name"
+        profiles_file="$dir/profiles.yaml"
+        [ -f "$profiles_file" ] || continue
+        names="$(list_profile_names "$profiles_file")"
+        [ -n "$names" ] || continue
+        line=""
+        while IFS= read -r n; do
+            [ -n "$n" ] || continue
+            if [ -z "$line" ]; then
+                line="$n"
+            else
+                line="$line, $n"
+            fi
+        done <<EOF
+$names
+EOF
+        printf '%s: %s\n' "$name" "$line"
+        printed=1
+    done < <(discover)
+    [ "$printed" -eq 0 ] && echo "no build profiles declared"
+    return 0
 }
 
 cmd_push() {
