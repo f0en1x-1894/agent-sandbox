@@ -57,7 +57,33 @@ assert_contains "untouched key kept" "$out" "USE_CN_MIRROR=1"
 refuses "stale value gone" "$out" "JAVA_VERSION=11"
 unset JAVA_VERSION
 
-# expand/resolve tests are added in Task 2 (gated on yq).
+echo "== expand_profile / resolve_build_args (needs mikefarah/yq) =="
+if ! command -v yq >/dev/null 2>&1; then
+    echo "  skip: yq not installed (install mikefarah/yq to run these)"
+else
+    out=$(expand_profile java8-cn-alibaba "$FIX_PROF" "$FIX_AXES")
+    assert_contains "expands JAVA_VERSION=8"  "$out" "JAVA_VERSION=8"
+    assert_contains "expands USE_CN_MIRROR=1" "$out" "USE_CN_MIRROR=1"
+    assert_contains "expands MIRROR_SOURCE=aliyun" "$out" "MIRROR_SOURCE=aliyun"
+
+    out=$(expand_profile upstream "$FIX_PROF" "$FIX_AXES")
+    assert_empty "empty-profile fragment => no args" "$out"
+
+    r=$(resolve_build_args v0.1-java8-cn-alibaba "$FIX_DIR" "$FIX_AXES")
+    assert_contains "resolve composes fragment" "$r" "MIRROR_SOURCE=aliyun"
+
+    r=$(resolve_build_args v0.1-upstream "$FIX_DIR" "$FIX_AXES")
+    assert_empty "resolve default profile => no args" "$r"
+
+    r=$(resolve_build_args v0.1-nope "$FIX_DIR" "$FIX_AXES")
+    assert_empty "unmatched tag => default (no args)" "$r"
+
+    export JAVA_VERSION=99
+    r=$(resolve_build_args v0.1-java11-cn "$FIX_DIR" "$FIX_AXES")
+    assert_contains "env override wins over profile" "$r" "JAVA_VERSION=99"
+    refuses "profile value not used when env set" "$r" "JAVA_VERSION=11"
+    unset JAVA_VERSION
+fi
 
 echo
 echo "results: $PASS passed, $FAIL failed"
