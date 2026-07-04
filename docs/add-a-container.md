@@ -25,7 +25,7 @@ Open `Dockerfile`. At minimum:
 
 - Change `ARG BASE_IMAGE=debian:12-slim` to whatever base you need.
 - Add your `RUN apt-get install ...`, `COPY`, `ENV`, etc.
-- Keep `ARG USE_CN_MIRROR=0` and the non-root user pattern unless you have a reason not to.
+- Keep `ARG USE_CN_MIRROR=0` (and `ARG MIRROR_SOURCE=`) and the non-root user pattern unless you have a reason not to. To publish build variants, add a `profiles.yaml` — see [`build-profiles.md`](build-profiles.md).
 
 If the base is heavy and slow to rebuild, split it: put the slow toolchain in `Dockerfile.base`, build it once (`docker build -f Dockerfile.base -t agent-sandbox/<name>-base .`), and `FROM agent-sandbox/<name>-base` in `Dockerfile`. See `OpenSandbox/sandboxes/code-interpreter` for the pattern.
 
@@ -53,8 +53,8 @@ Add a row to [`../CATALOG.md`](../CATALOG.md):
 ## 6. Build, lint, test
 
 ```bash
-make build NAME=<your-name>        # upstream mirrors
-make build NAME=<your-name> CN=1   # if you're behind the GFW
+NAME=<your-name> make build                  # upstream mirrors (default)
+NAME=<your-name> TAG=v0.1-cn make build      # if you're behind the GFW
 make lint
 make test
 ```

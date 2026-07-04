@@ -17,7 +17,8 @@ containers/<name>/
 ├── docker-compose.yml      # 可选。仅当容器能独立本地跑时
 ├── .env.example            # 可选。运行时旋钮，复制为 .env
 ├── README.md               # 必有。写中文则同时 README_zh.md
-├── build.sh                # 可选。单容器构建助手（多数用 `make build NAME=<name>` 代替）
+├── build.sh                # 可选。单容器构建助手（多数用 `NAME=<name> make build` 代替）
+├── profiles.yaml           # 可选。声明本容器的构建 profile（见 build-profiles.md）
 ├── scripts/                # shell 辅助：entrypoint.sh、init-*.sh、版本切换等
 ├── src/                    # 被 COPY 进镜像并运行的应用代码（如 server .mjs）
 ├── tests/                  # tests/smoke.sh 让容器纳入 `make test` / CI
@@ -70,7 +71,19 @@ ARG USE_CN_MIRROR=0
 
 默认 `0` = upstream（到处能 build，CI 友好）。`1` 时 apt 换阿里云、npm/pip 换腾讯。让一份 Dockerfile 同时在国内和全球可用。现成模式见 `shared/dockerfile-snippets/cn-mirror.Dockerfile`。
 
-构建：`make build NAME=<name> CN=1`。
+构建：`NAME=<name> TAG=v0.1-cn make build`（见 [build-profiles.md](build-profiles.md)）。
+
+## 构建 profile（`profiles.yaml`）
+
+镜像 **tag** 选择构建变体（`<version>-<profile>`）。token（`cn`、`cn-alibaba`…）在 `shared/build-profiles/axes.yaml` 中定义一次，每个容器在 `containers/<name>/profiles.yaml` 里组合。示例：
+
+```yaml
+# containers/<name>/profiles.yaml
+profiles:
+  cn: { mirror: cn }
+```
+
+构建：`NAME=<name> TAG=v0.1-cn make build`。列出：`make profiles`。完整机制（tag 语法、yq 依赖、env 覆盖）：[`build-profiles.md`](build-profiles.md)。
 
 ## 构建上下文与 `.dockerignore`
 

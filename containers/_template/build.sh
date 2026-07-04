@@ -1,6 +1,7 @@
 #!/bin/bash
-# Per-container build helper. Most of the time you want `make build NAME=<name>`
-# from the repo root instead — this is for standalone use from within the dir.
+# Per-container standalone build helper. For build profiles prefer
+# `NAME=<name> TAG=<version>-<profile> make build` from the repo root —
+# see ../../docs/build-profiles.md. This helper still honors USE_CN_MIRROR directly.
 set -euo pipefail
 cd "$(dirname "$0")"
 

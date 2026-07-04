@@ -25,7 +25,7 @@ cd containers/<your-name>
 
 - 把 `ARG BASE_IMAGE=debian:12-slim` 改成你需要的基础镜像。
 - 加你的 `RUN apt-get install ...`、`COPY`、`ENV` 等。
-- 除非有理由，保留 `ARG USE_CN_MIRROR=0` 和非 root 用户模式。
+- 除非有理由，保留 `ARG USE_CN_MIRROR=0`（及 `ARG MIRROR_SOURCE=`）和非 root 用户模式。要发布构建变体，加个 `profiles.yaml`——见 [`build-profiles.md`](build-profiles.md)。
 
 基础镜像重、构建慢时，拆分：慢的工具链放 `Dockerfile.base`，构建一次（`docker build -f Dockerfile.base -t agent-sandbox/<name>-base .`），`Dockerfile` 里 `FROM agent-sandbox/<name>-base`。模式见 `OpenSandbox/sandboxes/code-interpreter`。
 
@@ -53,8 +53,8 @@ cd containers/<your-name>
 ## 6. 构建、lint、测试
 
 ```bash
-make build NAME=<your-name>        # upstream 镜像源
-make build NAME=<your-name> CN=1   # 在 GFW 内时
+NAME=<your-name> make build                  # upstream 镜像源（默认）
+NAME=<your-name> TAG=v0.1-cn make build      # 在 GFW 内时
 make lint
 make test
 ```

@@ -17,7 +17,8 @@ containers/<name>/
 ├── docker-compose.yml      # optional. only if the container can run standalone locally
 ├── .env.example            # optional. runtime knobs, copied to .env
 ├── README.md               # required. README_zh.md too if you write Chinese
-├── build.sh                # optional. per-container build helper (most use `make build NAME=<name>` instead)
+├── build.sh                # optional. per-container build helper (most use `NAME=<name> make build` instead)
+├── profiles.yaml           # optional. declares this container's build profiles (see build-profiles.md)
 ├── scripts/                # shell helpers: entrypoint.sh, init-*.sh, version-switch, etc.
 ├── src/                    # app code that gets COPYed into the image and run (e.g. a server .mjs)
 ├── tests/                  # tests/smoke.sh opts the container into `make test` / CI
@@ -70,7 +71,19 @@ ARG USE_CN_MIRROR=0
 
 Default `0` = upstream (builds anywhere, CI-friendly). `1` swaps apt → Aliyun, npm/pip → Tencent. This keeps one Dockerfile working both behind the GFW and globally. See `shared/dockerfile-snippets/cn-mirror.Dockerfile` for the ready pattern.
 
-Build with: `make build NAME=<name> CN=1`.
+Build with: `NAME=<name> TAG=v0.1-cn make build` (see [build-profiles.md](build-profiles.md)).
+
+## Build profiles (`profiles.yaml`)
+
+The image **tag** selects a build variant (`<version>-<profile>`). Tokens (`cn`, `cn-alibaba`, …) are defined once in `shared/build-profiles/axes.yaml` and combined per container in `containers/<name>/profiles.yaml`. Example:
+
+```yaml
+# containers/<name>/profiles.yaml
+profiles:
+  cn: { mirror: cn }
+```
+
+Build: `NAME=<name> TAG=v0.1-cn make build`. List them: `make profiles`. Full mechanism (tag grammar, yq requirement, env overrides): [`build-profiles.md`](build-profiles.md).
 
 ## Build context & `.dockerignore`
 

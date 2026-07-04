@@ -15,8 +15,8 @@ One-line description of what this sandbox container does.
 
 ```bash
 # from repo root
-make build NAME=<name>           # upstream mirrors
-make build NAME=<name> CN=1      # CN mirrors (behind the GFW)
+NAME=<name> make build                  # upstream mirrors (default)
+NAME=<name> TAG=v0.1-cn make build      # CN mirrors (behind the GFW)
 ```
 
 ## Run

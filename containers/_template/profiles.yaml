@@ -1,0 +1,5 @@
+# Example build profiles for a new container. Copy and edit.
+# Tokens resolve against shared/build-profiles/axes.yaml.
+# See ../../docs/build-profiles.md.
+profiles:
+  cn: { mirror: cn }   # uncomment / edit to publish a CN-mirror variant

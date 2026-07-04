@@ -5,9 +5,10 @@
 ARG BASE_IMAGE=debian:12-slim
 FROM ${BASE_IMAGE}
 
-# CN mirror swap — off by default so the image builds anywhere / in CI.
-# Build with --build-arg USE_CN_MIRROR=1 behind the GFW.
+# Mirror swap — off by default so the image builds anywhere / in CI.
+# Build variants come from the tag/profile system (see ../../docs/build-profiles.md).
 ARG USE_CN_MIRROR=0
+ARG MIRROR_SOURCE=
 RUN if [ "${USE_CN_MIRROR}" = "1" ]; then \
         rm -f /etc/apt/sources.list.d/*; \
         printf '%s\n' \

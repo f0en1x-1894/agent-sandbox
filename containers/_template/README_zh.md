@@ -16,8 +16,8 @@
 
 ```bash
 # 从仓库根
-make build NAME=<name>           # upstream 镜像源
-make build NAME=<name> CN=1      # CN 镜像源（GFW 内）
+NAME=<name> make build                  # upstream 镜像源（默认）
+NAME=<name> TAG=v0.1-cn make build      # CN 镜像源（GFW 内）
 ```
 
 ## 运行

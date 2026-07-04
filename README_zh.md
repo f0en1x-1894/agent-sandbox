@@ -16,9 +16,10 @@
 
 ```bash
 make list                 # 列出所有容器
-make build                # 构建全部（upstream 镜像源，CI 友好）
-make build NAME=<name>    # 构建一个
-make build NAME=<name> CN=1   # 在 GFW 内构建一个（CN 镜像源）
+make build                            # 构建全部（upstream 镜像源，CI 友好）
+NAME=<name> make build                # 构建一个（默认 profile）
+NAME=<name> TAG=v0.1-cn make build    # 在 GFW 内构建一个（CN 镜像源）
+make profiles                         # 列出每个容器声明的构建 profile
 make lint                 # hadolint + shellcheck（工具缺失则优雅跳过）
 make test                 # 跑每个容器的 tests/smoke.sh
 ```
@@ -30,7 +31,7 @@ make test                 # 跑每个容器的 tests/smoke.sh
 ## 约定
 
 - **镜像命名：** `agent-sandbox/<name>:<tag>`（默认 `latest`），可选 `REGISTRY` 前缀 → `ghcr.io/<owner>/agent-sandbox/<name>:<tag>`。
-- **镜像源：** `ARG USE_CN_MIRROR=0`（默认 upstream）。`--build-arg USE_CN_MIRROR=1` 换 CN apt/npm/pip 镜像源。同一份 Dockerfile 到处能 build。
+- **构建 profile：** 镜像 **tag** 选择变体（`<version>-<profile>`），如 `NAME=<name> TAG=v0.1-cn make build`。镜像源等 build-arg 由可组合的 profile 决定。见 [`docs/zh/build-profiles.md`](docs/zh/build-profiles.md)。
 - **布局 / 加容器：** 见 [`docs/zh/conventions.md`](docs/zh/conventions.md) 和 [`docs/zh/add-a-container.md`](docs/zh/add-a-container.md)。
 - **目录：** 见 [`CATALOG.md`](CATALOG.md)。
 
