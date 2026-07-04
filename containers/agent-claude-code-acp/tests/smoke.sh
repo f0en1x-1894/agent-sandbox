@@ -15,19 +15,19 @@ if [ "${SKIP_BUILD:-0}" != "1" ]; then
 fi
 
 echo "[smoke] running $IMAGE on 127.0.0.1:${PORT}"
-cid="$(docker run -d --rm -p 127.0.0.1:${PORT}:8080 "$IMAGE")"
+cid="$(docker run -d --rm -p "127.0.0.1:${PORT}:8080" "$IMAGE")"
 trap 'docker kill "$cid" >/dev/null 2>&1 || true' EXIT
 
 # Wait for /health (up to ~20s)
 out=""
 for _ in $(seq 1 20); do
-    if out="$(curl -sf http://127.0.0.1:${PORT}/health 2>/dev/null)"; then
+    if out="$(curl -sf "http://127.0.0.1:${PORT}/health" 2>/dev/null)"; then
         break
     fi
     sleep 1
 done
 
-out="$(curl -sf http://127.0.0.1:${PORT}/health)"
+out="$(curl -sf "http://127.0.0.1:${PORT}/health")"
 echo "$out"
 case "$out" in
     *'"status":"ok"'*|*'"status": "ok"'*) echo "[smoke] PASS" ;;
