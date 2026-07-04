@@ -66,6 +66,16 @@ else
     assert_contains "expands USE_CN_MIRROR=1" "$out" "USE_CN_MIRROR=1"
     assert_contains "expands MIRROR_SOURCE=aliyun" "$out" "MIRROR_SOURCE=aliyun"
 
+    # Regression: multi-fragment profile must emit each K=V on its own line,
+    # not glued together. The previous `all+="$fragment"` (no trailing
+    # newline) produced `JAVA_VERSION=8USE_CN_MIRROR=1`, which assert_contains
+    # cannot catch (the glued line still *contains* `JAVA_VERSION=8`). Use an
+    # exact-match assertion comparing the full resolved output.
+    r=$(resolve_build_args v0.1-java8-cn-alibaba "$FIX_DIR" "$FIX_AXES")
+    expected_multi=$(printf 'JAVA_VERSION=8\nUSE_CN_MIRROR=1\nMIRROR_SOURCE=aliyun')
+    assert_eq "multi-fragment profile yields one line per axis (no glue)" \
+        "$r" "$expected_multi"
+
     out=$(expand_profile upstream "$FIX_PROF" "$FIX_AXES")
     assert_empty "empty-profile fragment => no args" "$out"
 

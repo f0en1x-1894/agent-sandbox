@@ -108,7 +108,7 @@ expand_profile() {
         [ -n "$axis" ] || continue
         fragment=$(yq ".\"$axis\".\"$token\" | to_entries | .[] | .key + \"=\" + (.value | tostring)" \
                    "$axes_file") || return 1
-        [ -n "$fragment" ] && all+="$fragment"
+        [ -n "$fragment" ] && all+="$fragment"$'\n'
     done <<EOF
 $pairs
 EOF
