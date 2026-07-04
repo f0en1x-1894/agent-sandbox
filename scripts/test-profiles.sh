@@ -1,0 +1,64 @@
+#!/bin/bash
+# Tests for scripts/profiles.sh (sourced). Pure-helper tests need no yq;
+# the expand/resolve block is gated on yq being installed.
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+# shellcheck disable=SC1091
+. "$ROOT/scripts/profiles.sh"
+
+FIX_DIR="$ROOT/tests/fixtures/build-profiles"
+FIX_PROF="$FIX_DIR/profiles.yaml"
+# Reserved for the yq-gated expand/resolve tests added in Task 2.
+# shellcheck disable=SC2034
+FIX_AXES="$FIX_DIR/axes.yaml"
+
+PASS=0
+FAIL=0
+
+assert_eq() {  # <desc> <actual> <expected>
+    if [ "$2" = "$3" ]; then echo "  ok: $1"; PASS=$((PASS + 1));
+    else echo "  FAIL: $1 -- got '$2' want '$3'"; FAIL=$((FAIL + 1)); fi
+}
+assert_empty() {  # <desc> <actual>
+    if [ -z "$2" ]; then echo "  ok: $1"; PASS=$((PASS + 1));
+    else echo "  FAIL: $1 -- got '$2' want empty"; FAIL=$((FAIL + 1)); fi
+}
+assert_contains() {  # <desc> <haystack> <needle>
+    if printf '%s' "$2" | grep -qF -- "$3"; then echo "  ok: $1"; PASS=$((PASS + 1));
+    else echo "  FAIL: $1 -- '$3' not in '$2'"; FAIL=$((FAIL + 1)); fi
+}
+refuses() {  # <desc> <haystack> <needle>
+    if printf '%s' "$2" | grep -qF -- "$3"; then echo "  FAIL: $1 -- '$3' should be absent"; FAIL=$((FAIL + 1));
+    else echo "  ok: $1"; PASS=$((PASS + 1)); fi
+}
+
+echo "== profile_match =="
+assert_eq "longest match wins" \
+    "$(profile_match v0.1-java11-cn java11-cn java8-cn-alibaba cn)" "java11-cn"
+assert_eq "only cn declared matches cn suffix" \
+    "$(profile_match v0.1-java11-cn cn)" "cn"
+assert_eq "plain cn tag with cn declared" \
+    "$(profile_match v0.1-cn cn java11-cn)" "cn"
+assert_empty "bare profile name, no version" "$(profile_match cn cn)"
+assert_empty "no dash in tag" "$(profile_match latest cn)"
+assert_empty "no match" "$(profile_match v0.1 java11-cn)"
+
+echo "== list_profile_names =="
+expected=$(printf 'cn\njava11-cn\njava8-cn-alibaba\nupstream\n' | sort)
+actual=$(list_profile_names "$FIX_PROF" | sort)
+assert_eq "profile name set (order-independent)" "$actual" "$expected"
+
+echo "== apply_env_overrides =="
+export JAVA_VERSION=17
+out=$(printf 'USE_CN_MIRROR=1\nJAVA_VERSION=11\n' | apply_env_overrides)
+assert_contains "override applied" "$out" "JAVA_VERSION=17"
+assert_contains "untouched key kept" "$out" "USE_CN_MIRROR=1"
+refuses "stale value gone" "$out" "JAVA_VERSION=11"
+unset JAVA_VERSION
+
+# expand/resolve tests are added in Task 2 (gated on yq).
+
+echo
+echo "results: $PASS passed, $FAIL failed"
+[ "$FAIL" -eq 0 ]

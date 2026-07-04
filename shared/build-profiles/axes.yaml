@@ -1,0 +1,8 @@
+# Shared, composable build-profile axes.
+# Each token maps to a set of Docker build-args. A container's profiles.yaml
+# combines tokens into named profiles; the image tag selects a profile.
+# See docs/build-profiles.md.
+mirror:
+  upstream:    {}                                   # default: build anywhere / CI-friendly
+  cn:          { USE_CN_MIRROR: "1" }               # mainland-default mirrors
+  cn-alibaba:  { USE_CN_MIRROR: "1", MIRROR_SOURCE: aliyun }
