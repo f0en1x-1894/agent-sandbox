@@ -10,8 +10,11 @@ FROM node:22-slim
 
 LABEL org.opencontainers.image.description="Isolated Claude Code sandbox exposed over ACP"
 
-# ── CN mirror swap (off by default; build with --build-arg USE_CN_MIRROR=1 behind the GFW) ──
+# ── mirror swap (driven by build profile; see profiles.yaml + docs/build-profiles.md) ──
+# USE_CN_MIRROR is set by the `mirror` axis; MIRROR_SOURCE is a contract for
+# future per-source branching (currently unused — defaults to upstream/cn mix).
 ARG USE_CN_MIRROR=0
+ARG MIRROR_SOURCE=
 RUN if [ "${USE_CN_MIRROR}" = "1" ]; then \
         rm -f /etc/apt/sources.list.d/*; \
         printf '%s\n' \

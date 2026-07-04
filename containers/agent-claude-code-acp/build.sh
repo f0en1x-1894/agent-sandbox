@@ -1,6 +1,7 @@
 #!/bin/bash
-# Per-container build helper. Most of the time use
-# `make build NAME=agent-claude-code-acp` from the repo root instead.
+# Per-container standalone build helper. For build profiles (CN mirrors, etc.)
+# prefer `NAME=agent-claude-code-acp TAG=<version>-cn make build` from the repo
+# root — see docs/build-profiles.md. This helper still honors USE_CN_MIRROR directly.
 set -euo pipefail
 cd "$(dirname "$0")"
 

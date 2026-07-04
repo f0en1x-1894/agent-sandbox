@@ -1,0 +1,5 @@
+# Build profiles for agent-claude-code-acp.
+# Select one via the image tag: NAME=agent-claude-code-acp TAG=<version>-<profile> make build
+# Tokens resolve against shared/build-profiles/axes.yaml. See docs/build-profiles.md.
+profiles:
+  cn: { mirror: cn }   # mainland-default mirrors (replaces the old CN=1)

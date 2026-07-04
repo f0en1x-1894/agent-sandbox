@@ -26,8 +26,8 @@ acpx（宿主，stdio）  ──▶  ws-bridge.mjs（宿主）  ──WebSocket�
 
 ```bash
 # 从仓库根
-make build NAME=agent-claude-code-acp           # upstream 镜像源
-make build NAME=agent-claude-code-acp CN=1      # CN 镜像源（GFW 内）
+NAME=agent-claude-code-acp make build                  # upstream 镜像源（默认）
+NAME=agent-claude-code-acp TAG=v0.1-cn make build      # CN 镜像源（GFW 内）
 ```
 
 ## 运行

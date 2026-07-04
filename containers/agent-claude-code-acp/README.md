@@ -26,8 +26,8 @@ acpx (host, stdio)  ──▶  ws-bridge.mjs (host)  ──WebSocket──▶  c
 
 ```bash
 # from repo root
-make build NAME=agent-claude-code-acp           # upstream mirrors
-make build NAME=agent-claude-code-acp CN=1      # CN mirrors (behind the GFW)
+NAME=agent-claude-code-acp make build                  # upstream mirrors (default)
+NAME=agent-claude-code-acp TAG=v0.1-cn make build      # CN mirrors (behind the GFW)
 ```
 
 ## Run
