@@ -1,15 +1,21 @@
 # syntax=docker/dockerfile:1
 # CN mirror swap snippet — paste into your Dockerfile when you need to build
 # behind the GFW. Gated by ARG USE_CN_MIRROR (default 0 = upstream), so the
-# SAME Dockerfile builds anywhere:
-#   docker build --build-arg USE_CN_MIRROR=1 -t agent-sandbox/<name> .
+# SAME Dockerfile builds anywhere. Build variants now come from the tag/profile
+# system — build with: NAME=<name> TAG=v0.1-cn make build
+# (see ../../docs/build-profiles.md). Under the hood that passes
+# --build-arg USE_CN_MIRROR=1.
 #
 # Mirrors used:
 #   apt  -> mirrors.aliyun.com (Debian bookworm; adjust suite for other distros)
 #   npm  -> mirrors.cloud.tencent.com
 #   pip  -> mirrors.cloud.tencent.com
+#
+# MIRROR_SOURCE is declared for the profile contract (the cn-alibaba profile
+# sets it); per-source switching inside the Dockerfile is deferred.
 
 ARG USE_CN_MIRROR=0
+ARG MIRROR_SOURCE=
 
 # apt: rewrite sources.list (Debian bookworm). For Ubuntu, swap the lines for
 # mirrors.aliyun.com/ubuntu <suite> main restricted universe multiverse etc.
