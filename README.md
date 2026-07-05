@@ -10,7 +10,7 @@ A catalog of container definitions for **sandboxed execution environments** — 
 - `scripts/`, `shared/`, `docs/`, `Makefile` — repo-level tooling and conventions applied across all containers.
 - `CATALOG.md` — the index of every container, its purpose, image name, and status.
 
-`tmp/` is a scratch prototype (a single coding-agent sandbox) that will be promoted into `containers/coding-agent/` later. `OpenSandbox/sandboxes/code-interpreter` (in the sibling repo) is the reference for the complex end of the spectrum.
+The first real container has landed: `agent-claude-code-acp` (an isolated Claude Code sandbox over ACP) under `containers/`. `OpenSandbox/sandboxes/code-interpreter` (in the sibling repo) is the reference for the complex end of the spectrum.
 
 ## Quick start
 
@@ -37,4 +37,4 @@ All `make` targets are thin wrappers over `scripts/*.sh` — call those directly
 
 ## Status
 
-Scaffolding in place; no real containers landed yet. Next: promote `tmp/` → `containers/coding-agent/`.
+One real container has landed (`agent-claude-code-acp`, active); `python-sandbox` and `code-interpreter` are planned. See [`CATALOG.md`](CATALOG.md) for the full status board.

@@ -10,7 +10,7 @@
 - `scripts/`、`shared/`、`docs/`、`Makefile` — 仓库级工具与约定，跨所有容器适用。
 - `CATALOG.md` — 每个容器的索引：用途、镜像名、状态。
 
-`tmp/` 是个草稿原型（单个 coding agent 沙箱），后续会晋升进 `containers/coding-agent/`。`OpenSandbox/sandboxes/code-interpreter`（兄弟仓库）是复杂端的参考样例。
+第一个真实容器已落地：`containers/` 下的 `agent-claude-code-acp`（基于 ACP 的隔离 Claude Code 沙箱）。`OpenSandbox/sandboxes/code-interpreter`（兄弟仓库）是复杂端的参考样例。
 
 ## 快速上手
 
@@ -37,4 +37,4 @@ make test                 # 跑每个容器的 tests/smoke.sh
 
 ## 状态
 
-骨架已就位；还没落真实容器。下一步：把 `tmp/` 晋升为 `containers/coding-agent/`。
+已落地一个真实容器（`agent-claude-code-acp`，active）；`python-sandbox`、`code-interpreter` 为 planned。完整状态见 [`CATALOG.md`](CATALOG.md)。

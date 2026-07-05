@@ -28,7 +28,7 @@
 
 ## Project-specific conventions
 - Container naming is semantic: `<family>-<runtime>[-<protocol>]`, e.g. `agent-claude-code-acp`. `agent-*` containers must carry an access suffix (`acp`, `cli`, `http`); `exec-*` containers omit it.
-- Keep shell/bootstrap logic in `scripts/` and actual runtime code in `src/`; `docs/conventions.md` explicitly says not to copy the old `tmp/` habit of dumping everything at the container root.
+- Keep shell/bootstrap logic in `scripts/` and actual runtime code in `src/`; don't dump files at the container root (see `docs/conventions.md`).
 - `.dockerignore` files use an **allowlist** pattern (`**` then `!path` for every copied file). See `containers/_template/.dockerignore` and `containers/agent-claude-code-acp/.dockerignore`.
 - Dockerfiles that install packages preserve `ARG USE_CN_MIRROR=0` (and `ARG MIRROR_SOURCE=`); build variants now come from the tag/profile system (docs/build-profiles.md), not a `CN=` flag.
 - Prefer the non-root user pattern unless there is a concrete reason not to; `agent-claude-code-acp` runs as `agent`, and `_template` shows the minimal version with `app`.

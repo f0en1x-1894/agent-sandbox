@@ -33,7 +33,7 @@ containers/<name>/
 - `scripts/` — shell 辅助（entrypoint、init、env 设置）。容器启动或构建时跑。
 - `src/` — 镜像执行的实际应用代码（server、bridge）。被 `COPY` 进去。
 
-别把东西全堆在目录根（`tmp/` 原型就这么干——别学它）。
+别把东西全堆在目录根——shell/启动逻辑放 `scripts/`，运行时代码放 `src/`。
 
 ## 命名
 

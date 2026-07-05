@@ -33,7 +33,7 @@ Required vs optional is the only distinction that matters. A minimal container i
 - `scripts/` — shell helpers (entrypoint, init, env setup). Run during container start or build.
 - `src/` — actual application code the image executes (a server, a bridge). Gets `COPY`d in.
 
-Don't dump everything at the directory root (the `tmp/` prototype does this — don't copy that habit).
+Don't dump everything at the directory root — keep shell/bootstrap logic in `scripts/` and actual runtime code in `src/`.
 
 ## Naming
 
