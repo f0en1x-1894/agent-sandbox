@@ -138,3 +138,22 @@ resolve_build_args() {
     args="$(expand_profile "$matched" "$profiles_file" "$axes_file")" || return 1
     printf '%s\n' "$args" | apply_env_overrides
 }
+
+# select_dockerfile <container_dir> <mirror>
+# Print the Dockerfile path to build. When <mirror> is non-empty AND
+# <container_dir>/Dockerfile.<mirror> exists, use the mirror variant; otherwise
+# the default <container_dir>/Dockerfile. Lets a container ship a self-contained
+# Dockerfile.<mirror> (e.g. Dockerfile.cn) selected by the MIRROR env at build
+# time. Mirror is content-neutral — both produce the same tag.
+select_dockerfile() {
+    local dir="$1" mirror="${2:-}"
+    local candidate
+    if [ -n "$mirror" ]; then
+        candidate="$dir/Dockerfile.$mirror"
+        if [ -f "$candidate" ]; then
+            printf '%s' "$candidate"
+            return 0
+        fi
+    fi
+    printf '%s' "$dir/Dockerfile"
+}

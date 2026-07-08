@@ -95,6 +95,24 @@ else
     unset JAVA_VERSION
 fi
 
+echo "== select_dockerfile =="
+TD="$(mktemp -d)"
+: > "$TD/Dockerfile"
+: > "$TD/Dockerfile.cn"
+assert_eq "mirror=cn selects Dockerfile.cn when present" \
+    "$(select_dockerfile "$TD" cn)" "$TD/Dockerfile.cn"
+assert_eq "no mirror arg selects Dockerfile" \
+    "$(select_dockerfile "$TD" "")" "$TD/Dockerfile"
+assert_eq "unset mirror arg selects Dockerfile" \
+    "$(select_dockerfile "$TD")" "$TD/Dockerfile"
+assert_eq "unknown mirror falls back to Dockerfile" \
+    "$(select_dockerfile "$TD" zz)" "$TD/Dockerfile"
+# variant absent → default even when mirror requested
+TD2="$(mktemp -d)"; : > "$TD2/Dockerfile"
+assert_eq "mirror requested but no variant → default" \
+    "$(select_dockerfile "$TD2" cn)" "$TD2/Dockerfile"
+rm -rf "$TD" "$TD2"
+
 echo
 echo "results: $PASS passed, $FAIL failed"
 [ "$FAIL" -eq 0 ]

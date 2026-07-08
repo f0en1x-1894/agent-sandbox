@@ -85,11 +85,13 @@ $args
 EOF
         fi
 
-        echo "[build] $img  (profile build-args: ${#build_flags[@]})  context=$dir"
+        local dockerfile
+        dockerfile="$(select_dockerfile "$dir" "${MIRROR:-}")"
+        echo "[build] $img  (profile build-args: ${#build_flags[@]})  dockerfile=$(basename "$dockerfile")  context=$dir"
         if [ "${#build_flags[@]}" -gt 0 ]; then
-            docker build -t "$img" "${build_flags[@]}" "$dir"
+            docker build -t "$img" -f "$dockerfile" "${build_flags[@]}" "$dir"
         else
-            docker build -t "$img" "$dir"
+            docker build -t "$img" -f "$dockerfile" "$dir"
         fi
     done
 }
