@@ -6,3 +6,17 @@ mirror:
   upstream:    {}                                   # default: build anywhere / CI-friendly
   cn:          { USE_CN_MIRROR: "1" }               # mainland-default mirrors
   cn-alibaba:  { USE_CN_MIRROR: "1", MIRROR_SOURCE: aliyun }
+
+# Optional single-version language runtimes (tag-selected). A profile that omits
+# an axis = that runtime is not installed. See docs/build-profiles.md.
+java:
+  java8:   { JAVA_VERSION: "8" }
+  java11:  { JAVA_VERSION: "11" }
+  java17:  { JAVA_VERSION: "17" }
+  java21:  { JAVA_VERSION: "21" }
+  java25:  { JAVA_VERSION: "25" }
+  java26:  { JAVA_VERSION: "26" }
+go:
+  go1.23:  { GO_VERSION: "1.23" }
+  go1.24:  { GO_VERSION: "1.24" }
+  go1.25:  { GO_VERSION: "1.25" }
