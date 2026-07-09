@@ -2,6 +2,7 @@
 # host/ (ws-bridge.mjs) is host-side and never in the image.
 **
 !Dockerfile
+!Dockerfile.cn
 !scripts/entrypoint.sh
 !scripts/init-firewall.sh
 !src/acp-server.mjs
