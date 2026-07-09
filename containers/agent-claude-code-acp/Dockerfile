@@ -155,6 +155,12 @@ RUN node_bin="$(echo /home/agent/.nvm/versions/node/v24.*/bin)"; \
         [ -e "$(dirname "$py")/pip3" ] && ln -sf "$(dirname "$py")/pip3" /usr/local/bin/pip3 || true; \
     fi
 
+# ── drop build-only retry config so the runtime image ships default curl/git ─
+# The build-only ~/.curlrc / ~/.gitconfig remain in a lower layer but are
+# absent from the merged runtime view.
+USER root
+RUN rm -f /home/agent/.curlrc /home/agent/.gitconfig /tmp/nvm-install.sh
+
 USER agent
 WORKDIR /workspace
 
