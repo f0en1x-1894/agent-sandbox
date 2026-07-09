@@ -24,10 +24,27 @@ acpx（宿主，stdio）  ──▶  ws-bridge.mjs（宿主）  ──WebSocket�
 
 ## 构建
 
+基础镜像：`ubuntu:24.04`（多运行时——见[运行时](#运行时)）。
+
 ```bash
 # 从仓库根
-NAME=agent-claude-code-acp make build                  # upstream 镜像源（默认）
-NAME=agent-claude-code-acp TAG=v0.1-cn make build      # CN 镜像源（GFW 内）
+make build NAME=agent-claude-code-acp TAG=v0.1              # upstream
+MIRROR=cn make build NAME=agent-claude-code-acp TAG=v0.1    # 国内镜像，同 tag
+```
+
+## 运行时
+
+- **node** 22 / 24 / 26（nvm，默认 **24**）· **python** 3.11–3.14（uv，默认 **3.13**）· **homebrew** —— 常驻。
+- **java**（Liberica）与 **go** —— 可选，按 tag 选（`-java21`、`-go1.25`）；见 build-profiles。
+- 运行时用 `NODE_DEFAULT` / `PYTHON_DEFAULT` 切默认版本（login shell）。
+
+## 镜像源（构建期）
+
+`Dockerfile`（upstream）与 `Dockerfile.cn`（国内镜像）产出**同一个**镜像/tag，镜像源内容中性：
+
+```
+make build NAME=agent-claude-code-acp TAG=v0.1              # upstream
+MIRROR=cn make build NAME=agent-claude-code-acp TAG=v0.1    # 国内，同 tag
 ```
 
 ## 运行

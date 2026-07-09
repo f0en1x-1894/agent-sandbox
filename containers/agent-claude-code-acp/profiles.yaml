@@ -1,5 +1,8 @@
 # Build profiles for agent-claude-code-acp.
 # Select one via the image tag: NAME=agent-claude-code-acp TAG=<version>-<profile> make build
 # Tokens resolve against shared/build-profiles/axes.yaml. See docs/build-profiles.md.
-profiles:
-  cn: { mirror: cn }   # mainland-default mirrors (replaces the old CN=1)
+#
+# P1: no profiles (default = node+python base only). java/go combos are added in
+# P2 once the java/go axes exist in shared/build-profiles/axes.yaml. The default
+# (tag without suffix, e.g. :v0.1) builds the base image.
+profiles: {}

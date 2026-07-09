@@ -24,10 +24,28 @@ acpx (host, stdio)  ──▶  ws-bridge.mjs (host)  ──WebSocket──▶  c
 
 ## Build
 
+Base image: `ubuntu:24.04` (multi-runtime — see [Runtimes](#runtimes)).
+
 ```bash
 # from repo root
-NAME=agent-claude-code-acp make build                  # upstream mirrors (default)
-NAME=agent-claude-code-acp TAG=v0.1-cn make build      # CN mirrors (behind the GFW)
+make build NAME=agent-claude-code-acp TAG=v0.1              # upstream
+MIRROR=cn make build NAME=agent-claude-code-acp TAG=v0.1    # mainland mirrors, same tag
+```
+
+## Runtimes
+
+- **node** 22 / 24 / 26 (nvm, default **24**) · **python** 3.11–3.14 (uv, default **3.13**) · **homebrew** — always present.
+- **java** (Liberica) and **go** — optional, selected by tag (`-java21`, `-go1.25`); see build-profiles.
+- Switch defaults at runtime via `NODE_DEFAULT` / `PYTHON_DEFAULT` (login shells).
+
+## Mirror (build-time)
+
+Both `Dockerfile` (upstream) and `Dockerfile.cn` (mainland mirrors) produce the
+**same** image/tag. Mirror is content-neutral:
+
+```
+make build NAME=agent-claude-code-acp TAG=v0.1              # upstream
+MIRROR=cn make build NAME=agent-claude-code-acp TAG=v0.1    # mainland, same tag
 ```
 
 ## Run
