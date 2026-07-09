@@ -11,7 +11,7 @@ list: ## List all containers
 	@./scripts/build.sh list
 
 build: ## Build all, or one with NAME=<name>; TAG=<version>-<profile> selects a build profile
-	@./scripts/build.sh build --tag $(TAG) --registry $(REGISTRY) $(if $(NAME),--name $(NAME))
+	@./scripts/build.sh build --tag $(TAG) $(if $(REGISTRY),--registry $(REGISTRY)) $(if $(NAME),--name $(NAME))
 
 profiles: ## List declared build profiles per container
 	@./scripts/build.sh profiles
@@ -23,7 +23,7 @@ test: ## Run each container's tests/smoke.sh
 	@./scripts/test.sh
 
 push: ## Push all images (requires REGISTRY=<registry>)
-	@./scripts/build.sh push --tag $(TAG) --registry $(REGISTRY)
+	@./scripts/build.sh push --tag $(TAG) $(if $(REGISTRY),--registry $(REGISTRY))
 
 clean: ## Remove local images for all containers
 	@./scripts/build.sh clean --tag $(TAG)
