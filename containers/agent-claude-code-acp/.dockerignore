@@ -5,3 +5,4 @@
 !scripts/entrypoint.sh
 !scripts/init-firewall.sh
 !src/acp-server.mjs
+!scripts/sandbox-runtimes.sh
