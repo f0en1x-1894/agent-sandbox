@@ -2,7 +2,9 @@
 # Select one via the image tag: NAME=agent-claude-code-acp TAG=<version>-<profile> make build
 # Tokens resolve against shared/build-profiles/axes.yaml. See docs/build-profiles.md.
 #
-# P1: no profiles (default = node+python base only). java/go combos are added in
-# P2 once the java/go axes exist in shared/build-profiles/axes.yaml. The default
-# (tag without suffix, e.g. :v0.1) builds the base image.
-profiles: {}
+# Default (no suffix, e.g. :v0.1) = node+python+homebrew base only.
+# Cold combos via env override: JAVA_VERSION=17 GO_VERSION=1.24 NAME=agent-claude-code-acp TAG=v0.1-custom make build
+profiles:
+  java21:        { java: java21 }
+  go1.25:        { go: go1.25 }
+  java21-go1.25: { java: java21, go: go1.25 }
