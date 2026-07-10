@@ -16,7 +16,11 @@ java:
   java21:  { JAVA_VERSION: "21" }
   java25:  { JAVA_VERSION: "25" }
   java26:  { JAVA_VERSION: "26" }
+# Go release tarballs are patch-versioned on go.dev: a bare minor 404s
+# (go1.25.linux-*.tar.gz → 404; go1.25.0 → 200). Each token pins the concrete
+# .0 patch of its minor. Override to a newer patch at build time:
+#   TAG=<ver>-go1.25 GO_VERSION=1.25.12 make build
 go:
-  go1.23:  { GO_VERSION: "1.23" }
-  go1.24:  { GO_VERSION: "1.24" }
-  go1.25:  { GO_VERSION: "1.25" }
+  go1.23:  { GO_VERSION: "1.23.0" }
+  go1.24:  { GO_VERSION: "1.24.0" }
+  go1.25:  { GO_VERSION: "1.25.0" }
