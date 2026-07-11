@@ -87,8 +87,19 @@ EOF
 
         local dockerfile
         dockerfile="$(select_dockerfile "$dir" "${MIRROR:-}")"
-        echo "[build] $img  (profile build-args: ${#build_flags[@]})  dockerfile=$(basename "$dockerfile")  context=$dir"
-        if [ "${#build_flags[@]}" -gt 0 ]; then
+        echo "[build] $img  (profile build-args: ${#build_flags[@]})  dockerfile=$(basename "$dockerfile")  platform=${PLATFORM:-local}  context=$dir"
+        if [ -n "${PLATFORM:-}" ]; then
+            # Multi-arch requires --push (buildx cannot load >1 platform locally).
+            [ -n "$registry" ] || { echo "skip: $n (PLATFORM multi-arch needs --registry)" >&2; continue; }
+            # NOTE: guard build_flags expansion for bash 3.2 (empty array under
+            # `set -u` raises "unbound variable"); mirror the single-arch pattern.
+            if [ "${#build_flags[@]}" -gt 0 ]; then
+                docker buildx build --platform "$PLATFORM" -t "$img" -f "$dockerfile" \
+                    "${build_flags[@]}" --push "$dir"
+            else
+                docker buildx build --platform "$PLATFORM" -t "$img" -f "$dockerfile" --push "$dir"
+            fi
+        elif [ "${#build_flags[@]}" -gt 0 ]; then
             docker build -t "$img" -f "$dockerfile" "${build_flags[@]}" "$dir"
         else
             docker build -t "$img" -f "$dockerfile" "$dir"
