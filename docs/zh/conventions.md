@@ -12,7 +12,7 @@
 
 ```
 containers/<name>/
-├── Dockerfile              # 必有。基础镜像重、值得缓存时拆成 Dockerfile + Dockerfile.base
+├── Dockerfile              # 必有。可选的 Dockerfile.<mirror> 变体（如 Dockerfile.cn）；仅当缓存值得时才把重基础镜像拆成 Dockerfile.base
 ├── .dockerignore           # 必有。allowlist 写法（见下）
 ├── docker-compose.yml      # 可选。仅当容器能独立本地跑时
 ├── .env.example            # 可选。运行时旋钮，复制为 .env
@@ -61,29 +61,33 @@ ${REGISTRY:+$REGISTRY/}agent-sandbox/${NAME}:${TAG}
 - 本地：`agent-sandbox/agent-claude-code-acp:latest`
 - GHCR：`ghcr.io/f0en1x-1894/agent-sandbox/agent-opencode-http:v0.1`
 
-## 镜像源（`ARG USE_CN_MIRROR`）
+## 镜像源（`MIRROR` 环境变量 → `Dockerfile.<mirror>`）
 
-每个装包的 Dockerfile 都应接受：
+需要大陆镜像源构建的容器，在 `Dockerfile` 之外另附一个自包含的
+`Dockerfile.<mirror>`（如 `Dockerfile.cn`）。构建命令：
 
-```dockerfile
-ARG USE_CN_MIRROR=0
-```
+    MIRROR=cn make build NAME=<name>
 
-默认 `0` = upstream（到处能 build，CI 友好）。`1` 时 apt 换阿里云、npm/pip 换腾讯。让一份 Dockerfile 同时在国内和全球可用。现成模式见 `shared/dockerfile-snippets/cn-mirror.Dockerfile`。
+`select_dockerfile` 在 `Dockerfile.cn` 存在时选它，否则用 `Dockerfile`。镜像源
+**仅作用于构建时**——产出的镜像与 upstream 构建功能一致，使用**相同的 tag**。
+当 CN 变体需要的 fetcher/URL 无法用 ARG 切换表达时用这种方式（见
+`agent-claude-code-acp`）。镜像源 URL（aliyun/ghproxy/npmmirror/tuna）是设计选择，
+直接在 `Dockerfile.<mirror>` 里声明，不走 build-arg。
 
-构建：`NAME=<name> TAG=v0.1-cn make build`（见 [build-profiles.md](build-profiles.md)）。
+运行时变体（java/go）与镜像源无关——它们来自构建 profile（见
+[build-profiles.md](build-profiles.md)）。
 
 ## 构建 profile（`profiles.yaml`）
 
-镜像 **tag** 选择构建变体（`<version>-<profile>`）。token（`cn`、`cn-alibaba`…）在 `shared/build-profiles/axes.yaml` 中定义一次，每个容器在 `containers/<name>/profiles.yaml` 里组合。示例：
+镜像 **tag** 选择**可选的运行时变体**（`<version>-<profile>`）。token（`java21`、`go1.25`…）在 `shared/build-profiles/axes.yaml` 中定义一次，每个容器在 `containers/<name>/profiles.yaml` 里组合。镜像源**不是** profile——它是独立的构建时事项（`MIRROR` 环境变量），见上文 [镜像源](#镜像源mirror-环境变量--dockerfilemirror)。示例：
 
 ```yaml
 # containers/<name>/profiles.yaml
 profiles:
-  cn: { mirror: cn }
+  java21: { java: java21 }
 ```
 
-构建：`NAME=<name> TAG=v0.1-cn make build`。列出：`make profiles`。完整机制（tag 语法、yq 依赖、env 覆盖）：[`build-profiles.md`](build-profiles.md)。
+构建：`NAME=<name> TAG=v0.1-java21 make build`。列出：`make profiles`。完整机制（tag 语法、yq 依赖、env 覆盖）：[`build-profiles.md`](build-profiles.md)。
 
 ## 构建上下文与 `.dockerignore`
 

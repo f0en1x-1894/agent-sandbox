@@ -25,9 +25,9 @@ Open `Dockerfile`. At minimum:
 
 - Change `ARG BASE_IMAGE=debian:12-slim` to whatever base you need.
 - Add your `RUN apt-get install ...`, `COPY`, `ENV`, etc.
-- Keep `ARG USE_CN_MIRROR=0` (and `ARG MIRROR_SOURCE=`) and the non-root user pattern unless you have a reason not to. To publish build variants, add a `profiles.yaml` — see [`build-profiles.md`](build-profiles.md).
+- For a mainland-mirror build, add a self-contained `Dockerfile.cn` and build with `MIRROR=cn` (see [`conventions.md`](conventions.md)). To publish runtime variants, add a `profiles.yaml` — see [`build-profiles.md`](build-profiles.md).
 
-If the base is heavy and slow to rebuild, split it: put the slow toolchain in `Dockerfile.base`, build it once (`docker build -f Dockerfile.base -t agent-sandbox/<name>-base .`), and `FROM agent-sandbox/<name>-base` in `Dockerfile`. See `OpenSandbox/sandboxes/code-interpreter` for the pattern.
+If the base is heavy and slow to rebuild, you *may* split it: put the slow toolchain in `Dockerfile.base`, build it once (`docker build -f Dockerfile.base -t agent-sandbox/<name>-base .`), and `FROM agent-sandbox/<name>-base` in `Dockerfile`. This is optional — several containers in this repo (e.g. `agent-claude-code-acp`) keep a single Dockerfile for simplicity.
 
 ## 3. Update `.dockerignore`
 
@@ -54,7 +54,7 @@ Add a row to [`../CATALOG.md`](../CATALOG.md):
 
 ```bash
 NAME=<your-name> make build                  # upstream mirrors (default)
-NAME=<your-name> TAG=v0.1-cn make build      # if you're behind the GFW
+MIRROR=cn NAME=<your-name> make build        # mainland mirrors (same tag)
 make lint
 make test
 ```

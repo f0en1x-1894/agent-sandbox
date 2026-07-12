@@ -12,7 +12,7 @@ Docs are **English-primary**; Chinese mirrors live in `zh/<doc>.md` (same filena
 
 ```
 containers/<name>/
-├── Dockerfile              # required. split into Dockerfile + Dockerfile.base when a heavy base is worth caching
+├── Dockerfile              # required. optional Dockerfile.<mirror> variants (e.g. Dockerfile.cn); split a heavy base into Dockerfile.base only when caching is worth it
 ├── .dockerignore           # required. allowlist style (see below)
 ├── docker-compose.yml      # optional. only if the container can run standalone locally
 ├── .env.example            # optional. runtime knobs, copied to .env
@@ -61,29 +61,34 @@ Examples:
 - local: `agent-sandbox/agent-claude-code-acp:latest`
 - GHCR: `ghcr.io/f0en1x-1894/agent-sandbox/agent-opencode-http:v0.1`
 
-## Mirrors (`ARG USE_CN_MIRROR`)
+## Mirrors (`MIRROR` env → `Dockerfile.<mirror>`)
 
-Every Dockerfile that installs packages should accept:
+A container that needs a mainland-mirror build ships a self-contained
+`Dockerfile.<mirror>` (e.g. `Dockerfile.cn`) alongside `Dockerfile`. Build with:
 
-```dockerfile
-ARG USE_CN_MIRROR=0
-```
+    MIRROR=cn make build NAME=<name>
 
-Default `0` = upstream (builds anywhere, CI-friendly). `1` swaps apt → Aliyun, npm/pip → Tencent. This keeps one Dockerfile working both behind the GFW and globally. See `shared/dockerfile-snippets/cn-mirror.Dockerfile` for the ready pattern.
+`select_dockerfile` picks `Dockerfile.cn` when it exists, else `Dockerfile`. The
+mirror is **build-time only** — the resulting image is functionally identical to
+the upstream build and uses the **same tag**. Use this when the CN variant needs
+different fetchers/URLs than ARG swaps can express (see `agent-claude-code-acp`).
+Mirror source URLs (aliyun/ghproxy/npmmirror/tuna) are design choices; declare
+them directly in `Dockerfile.<mirror>`, not via a build-arg.
 
-Build with: `NAME=<name> TAG=v0.1-cn make build` (see [build-profiles.md](build-profiles.md)).
+Runtime variants (java/go) are unrelated to mirrors — they come from build
+profiles (see [build-profiles.md](build-profiles.md)).
 
 ## Build profiles (`profiles.yaml`)
 
-The image **tag** selects a build variant (`<version>-<profile>`). Tokens (`cn`, `cn-alibaba`, …) are defined once in `shared/build-profiles/axes.yaml` and combined per container in `containers/<name>/profiles.yaml`. Example:
+The image **tag** selects an **optional runtime variant** (`<version>-<profile>`). Tokens (`java21`, `go1.25`, …) are defined once in `shared/build-profiles/axes.yaml` and combined per container in `containers/<name>/profiles.yaml`. Mirrors are **not** a profile — they are a separate build-time concern (`MIRROR` env); see [Mirrors](#mirrors-mirror-env--dockerfilemirror) above. Example:
 
 ```yaml
 # containers/<name>/profiles.yaml
 profiles:
-  cn: { mirror: cn }
+  java21: { java: java21 }
 ```
 
-Build: `NAME=<name> TAG=v0.1-cn make build`. List them: `make profiles`. Full mechanism (tag grammar, yq requirement, env overrides): [`build-profiles.md`](build-profiles.md).
+Build: `NAME=<name> TAG=v0.1-java21 make build`. List them: `make profiles`. Full mechanism (tag grammar, yq requirement, env overrides): [`build-profiles.md`](build-profiles.md).
 
 ## Build context & `.dockerignore`
 
