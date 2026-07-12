@@ -24,29 +24,35 @@ acpx (host, stdio)  ──▶  ws-bridge.mjs (host)  ──WebSocket──▶  c
 
 ## Build
 
-Base image: `ubuntu:24.04` (multi-runtime — see [Runtimes](#runtimes)).
+Base image: `ubuntu:24.04` (multi-runtime — see [Runtimes](#runtimes)). Both `Dockerfile` (upstream) and `Dockerfile.cn` (mainland mirrors) produce the same image/tag — mirror is content-neutral, build-time only.
 
 ```bash
 # from repo root
-make build NAME=agent-claude-code-acp TAG=v0.1              # upstream
+make build NAME=agent-claude-code-acp TAG=v0.1              # upstream, no runtime axis
 MIRROR=cn make build NAME=agent-claude-code-acp TAG=v0.1    # mainland mirrors, same tag
+make build NAME=agent-claude-code-acp TAG=v0.1-java21       # + Java 21 (Liberica)
+make build NAME=agent-claude-code-acp TAG=v0.1-go1.25       # + Go 1.25
+make build NAME=agent-claude-code-acp TAG=v0.1-java21-go1.25  # + both
+JAVA_VERSION=17 make build NAME=agent-claude-code-acp TAG=v0.1-java21   # pin a different Java
+GO_VERSION=1.25.12 make build NAME=agent-claude-code-acp TAG=v0.1-go1.25 # pin a Go patch
 ```
+
+Profile tokens (`java21`, `go1.25`, …) are defined in `shared/build-profiles/axes.yaml`; this container combines them in `profiles.yaml`. See [build-profiles](../../docs/build-profiles.md).
+
+### Multi-arch
+
+```bash
+PLATFORM=linux/amd64,linux/arm64 REGISTRY=ghcr.io/<owner> \
+  make build NAME=agent-claude-code-acp TAG=v0.1   # builds + pushes via docker buildx
+```
+
+Multi-arch requires `REGISTRY` and pushes (buildx cannot load >1 platform locally). Single-arch builds load locally as usual.
 
 ## Runtimes
 
 - **node** 22 / 24 / 26 (nvm, default **24**) · **python** 3.11–3.14 (uv, default **3.13**) · **homebrew** — always present.
 - **java** (Liberica) and **go** — optional, selected by tag (`-java21`, `-go1.25`); see build-profiles.
 - Switch defaults at runtime via `NODE_DEFAULT` / `PYTHON_DEFAULT` (login shells).
-
-## Mirror (build-time)
-
-Both `Dockerfile` (upstream) and `Dockerfile.cn` (mainland mirrors) produce the
-**same** image/tag. Mirror is content-neutral:
-
-```
-make build NAME=agent-claude-code-acp TAG=v0.1              # upstream
-MIRROR=cn make build NAME=agent-claude-code-acp TAG=v0.1    # mainland, same tag
-```
 
 ## Run
 
