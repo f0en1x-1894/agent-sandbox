@@ -17,7 +17,7 @@
 ```bash
 # 从仓库根
 NAME=<name> make build                  # upstream 镜像源（默认）
-NAME=<name> TAG=v0.1-cn make build      # CN 镜像源（GFW 内）
+MIRROR=cn NAME=<name> make build        # 用国内镜像源构建（同 tag）
 ```
 
 ## 运行
@@ -30,9 +30,7 @@ docker run --rm agent-sandbox/<name>:latest
 
 ## 配置
 
-| Env 变量 | 默认 | 说明 |
-|---|---|---|
-| `USE_CN_MIRROR` | `0` | 仅构建时。`1` 换 CN apt/npm/pip 镜像源。 |
+运行时环境变量：见 [`.env.example`](.env.example)。
 
 ## 安全
 

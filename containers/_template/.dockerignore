@@ -2,4 +2,5 @@
 # Add one line for every file/dir your Dockerfile COPYs.
 **
 !Dockerfile
+!Dockerfile.cn
 !scripts/entrypoint.sh

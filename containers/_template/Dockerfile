@@ -1,22 +1,10 @@
 # syntax=docker/dockerfile:1
-# Template sandbox container.
+# Template sandbox container (upstream sources).
 # Copy this directory to containers/<your-name>/ and edit. See docs/conventions.md.
+# Mainland-mirror variant: build with MIRROR=cn (selects Dockerfile.cn).
 
 ARG BASE_IMAGE=debian:12-slim
 FROM ${BASE_IMAGE}
-
-# Mirror swap — off by default so the image builds anywhere / in CI.
-# Build variants come from the tag/profile system (see ../../docs/build-profiles.md).
-ARG USE_CN_MIRROR=0
-ARG MIRROR_SOURCE=
-RUN if [ "${USE_CN_MIRROR}" = "1" ]; then \
-        rm -f /etc/apt/sources.list.d/*; \
-        printf '%s\n' \
-            'deb http://mirrors.aliyun.com/debian bookworm main' \
-            'deb http://mirrors.aliyun.com/debian bookworm-updates main' \
-            'deb http://mirrors.aliyun.com/debian-security bookworm-security main' \
-            > /etc/apt/sources.list; \
-    fi
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
         ca-certificates \

@@ -10,7 +10,7 @@ IMAGE="agent-sandbox/${NAME}:${TAG}"
 
 if [ "${SKIP_BUILD:-0}" != "1" ]; then
     echo "[smoke] building $IMAGE"
-    docker build -t "$IMAGE" --build-arg "USE_CN_MIRROR=${USE_CN_MIRROR:-0}" .
+    docker build -t "$IMAGE" .
 fi
 
 echo "[smoke] running $IMAGE"

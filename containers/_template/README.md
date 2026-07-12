@@ -16,7 +16,7 @@ One-line description of what this sandbox container does.
 ```bash
 # from repo root
 NAME=<name> make build                  # upstream mirrors (default)
-NAME=<name> TAG=v0.1-cn make build      # CN mirrors (behind the GFW)
+MIRROR=cn NAME=<name> make build        # mainland mirrors (same tag)
 ```
 
 ## Run
@@ -29,9 +29,7 @@ docker run --rm agent-sandbox/<name>:latest
 
 ## Configuration
 
-| Env var | Default | Description |
-|---|---|---|
-| `USE_CN_MIRROR` | `0` | Build-time only. `1` swaps to CN apt/npm/pip mirrors. |
+Runtime env vars: see [`.env.example`](.env.example).
 
 ## Security
 

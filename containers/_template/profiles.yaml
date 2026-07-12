@@ -1,5 +1,5 @@
-# Example build profiles for a new container. Copy and edit.
-# Tokens resolve against shared/build-profiles/axes.yaml.
-# See ../../docs/build-profiles.md.
-profiles:
-  cn: { mirror: cn }   # uncomment / edit to publish a CN-mirror variant
+# Build profiles select optional runtime variants by tag (see ../../docs/build-profiles.md).
+# This minimal template installs no optional runtime, so it declares no profiles.
+# Example (if your Dockerfile installs java via JAVA_VERSION):
+#   java21: { java: java21 }
+profiles: {}

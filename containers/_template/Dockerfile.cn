@@ -1,0 +1,35 @@
+# syntax=docker/dockerfile:1
+# Template sandbox container — mainland-mirror variant (apt → Aliyun).
+# Selected at build time by MIRROR=cn (../../scripts/profiles.sh:select_dockerfile).
+# Functionally identical to Dockerfile; only build-time package sources differ.
+
+ARG BASE_IMAGE=debian:12-slim
+FROM ${BASE_IMAGE}
+
+# apt → Aliyun (debian bookworm).
+RUN rm -f /etc/apt/sources.list.d/* \
+    && printf '%s\n' \
+        'deb http://mirrors.aliyun.com/debian bookworm main' \
+        'deb http://mirrors.aliyun.com/debian bookworm-updates main' \
+        'deb http://mirrors.aliyun.com/debian-security bookworm-security main' \
+        > /etc/apt/sources.list
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        ca-certificates \
+        curl \
+    && rm -rf /var/lib/apt/lists/*
+
+# Non-root user
+ARG APP_USER=app
+RUN useradd --create-home --shell /bin/bash "${APP_USER}" \
+    && mkdir -p /workspace \
+    && chown -R "${APP_USER}:${APP_USER}" "/home/${APP_USER}" /workspace
+
+COPY scripts/entrypoint.sh /usr/local/bin/entrypoint.sh
+RUN chmod +x /usr/local/bin/entrypoint.sh
+
+USER ${APP_USER}
+WORKDIR /workspace
+
+ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
+CMD ["echo", "agent-sandbox template container ready"]
