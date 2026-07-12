@@ -42,6 +42,7 @@ cmd_list() {
         found=1
     done < <(discover)
     [ "$found" -eq 0 ] && echo "  (none yet — copy containers/_template to add one)"
+    return 0
 }
 
 cmd_build() {

@@ -18,7 +18,7 @@ The first real container has landed: `agent-claude-code-acp` (an isolated Claude
 make list                 # list all containers
 make build                            # build all (upstream mirrors, CI-friendly)
 NAME=<name> make build                # build one (default profile)
-NAME=<name> TAG=v0.1-cn make build    # build one behind the GFW (CN mirrors)
+MIRROR=cn NAME=<name> make build      # build one with mainland mirrors (same tag)
 make profiles                         # list declared build profiles per container
 make lint                 # hadolint + shellcheck (graceful if tools missing)
 make test                 # run each container's tests/smoke.sh
@@ -31,7 +31,7 @@ All `make` targets are thin wrappers over `scripts/*.sh` — call those directly
 ## Conventions
 
 - **Image naming:** `agent-sandbox/<name>:<tag>` (default `latest`), optional `REGISTRY` prefix → `ghcr.io/<owner>/agent-sandbox/<name>:<tag>`.
-- **Build profiles:** the image **tag** selects a variant (`<version>-<profile>`), e.g. `NAME=<name> TAG=v0.1-cn make build`. Mirrors and other build-args come from composable profiles. See [`docs/build-profiles.md`](docs/build-profiles.md).
+- **Build profiles:** the image **tag** selects an optional runtime variant (`<version>-<profile>`, e.g. `NAME=<name> TAG=v0.1-java21 make build`). Mainland mirrors are a separate build-time switch: `MIRROR=cn NAME=<name> make build` (same tag). See [`docs/build-profiles.md`](docs/build-profiles.md).
 - **Layout / adding a container:** see [`docs/conventions.md`](docs/conventions.md) and [`docs/add-a-container.md`](docs/add-a-container.md).
 - **Catalog:** see [`CATALOG.md`](CATALOG.md).
 

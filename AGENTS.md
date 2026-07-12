@@ -19,18 +19,17 @@
 - Main entrypoints are `make build`, `make lint`, `make test`; they are thin wrappers over `scripts/build.sh`, `scripts/lint.sh`, `scripts/test.sh`.
 - Build a single container; build variants are selected by the image tag (see docs/build-profiles.md):
   - `NAME=agent-claude-code-acp make build`                # default (upstream)
-  - `NAME=agent-claude-code-acp TAG=v0.1-cn make build`    # CN mirrors
+  - `MIRROR=cn NAME=agent-claude-code-acp make build`      # CN mirrors (same tag)
   - `make profiles`                                        # list declared profiles
 - Tests are **opt-in per container**: an executable `tests/smoke.sh` makes `make test` and CI pick that container up automatically.
 - CI behavior mirrors local structure: `.github/workflows/ci.yml` discovers every `containers/*/Dockerfile` except underscore-prefixed dirs, runs hadolint on that container Dockerfile, builds `agent-sandbox/<name>:ci`, then reruns `tests/smoke.sh` with `TAG=ci SKIP_BUILD=1`.
 - `scripts/lint.sh` is intentionally forgiving locally: if `hadolint` or `shellcheck` are missing it prints a skip message and still exits 0.
-- On this macOS checkout, `make list` / `scripts/build.sh list` prints containers but exits `1`; do not use it as a success gate without fixing `cmd_list()` first.
 
 ## Project-specific conventions
 - Container naming is semantic: `<family>-<runtime>[-<protocol>]`, e.g. `agent-claude-code-acp`. `agent-*` containers must carry an access suffix (`acp`, `cli`, `http`); `exec-*` containers omit it.
 - Keep shell/bootstrap logic in `scripts/` and actual runtime code in `src/`; don't dump files at the container root (see `docs/conventions.md`).
 - `.dockerignore` files use an **allowlist** pattern (`**` then `!path` for every copied file). See `containers/_template/.dockerignore` and `containers/agent-claude-code-acp/.dockerignore`.
-- Dockerfiles that install packages preserve `ARG USE_CN_MIRROR=0` (and `ARG MIRROR_SOURCE=`); build variants now come from the tag/profile system (docs/build-profiles.md), not a `CN=` flag.
+- Mainland-mirror builds ship a self-contained `Dockerfile.cn` selected by the `MIRROR=cn` env (`scripts/profiles.sh:select_dockerfile`), content-neutral (same tag). Runtime variants come from the tag/profile system (docs/build-profiles.md); there is no separate mirror build-arg.
 - Prefer the non-root user pattern unless there is a concrete reason not to; `agent-claude-code-acp` runs as `agent`, and `_template` shows the minimal version with `app`.
 - If you add or materially change a container, update `CATALOG.md`; that file is the repo-wide inventory and status board.
 - Docs are English-primary, with optional Chinese mirrors (`README_zh.md`, `docs/zh/*`) that may lag behind the English source.
