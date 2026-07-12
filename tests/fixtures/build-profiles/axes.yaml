@@ -1,7 +1,5 @@
-mirror:
-  upstream:    {}
-  cn:          { USE_CN_MIRROR: "1" }
-  cn-alibaba:  { USE_CN_MIRROR: "1", MIRROR_SOURCE: aliyun }
-runtime:
+java:
   java8:       { JAVA_VERSION: "8" }
   java11:      { JAVA_VERSION: "11" }
+go:
+  go1.25:      { GO_VERSION: "1.25.0" }

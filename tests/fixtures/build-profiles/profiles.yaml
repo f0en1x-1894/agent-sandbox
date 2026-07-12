@@ -1,5 +1,5 @@
 profiles:
-  upstream:         { mirror: upstream }
-  cn:               { mirror: cn }
-  java11-cn:        { runtime: java11, mirror: cn }
-  java8-cn-alibaba: { runtime: java8,  mirror: cn-alibaba }
+  upstream:      {}
+  java8:         { java: java8 }
+  java11:        { java: java11 }
+  java8-go1.25:  { java: java8, go: go1.25 }

@@ -35,25 +35,25 @@ refuses() {  # <desc> <haystack> <needle>
 
 echo "== profile_match =="
 assert_eq "longest match wins" \
-    "$(profile_match v0.1-java11-cn java11-cn java8-cn-alibaba cn)" "java11-cn"
-assert_eq "only cn declared matches cn suffix" \
-    "$(profile_match v0.1-java11-cn cn)" "cn"
-assert_eq "plain cn tag with cn declared" \
-    "$(profile_match v0.1-cn cn java11-cn)" "cn"
-assert_empty "bare profile name, no version" "$(profile_match cn cn)"
-assert_empty "no dash in tag" "$(profile_match latest cn)"
-assert_empty "no match" "$(profile_match v0.1 java11-cn)"
+    "$(profile_match v0.1-java11 java11 java8 java17)" "java11"
+assert_eq "only java11 declared matches java11 suffix" \
+    "$(profile_match v0.1-java11 java11)" "java11"
+assert_eq "plain java11 tag with java11 declared" \
+    "$(profile_match v0.1-java11 java11 java8)" "java11"
+assert_empty "bare profile name, no version" "$(profile_match java11 java11)"
+assert_empty "no dash in tag" "$(profile_match latest java11)"
+assert_empty "no match" "$(profile_match v0.1 java11)"
 
 echo "== list_profile_names =="
-expected=$(printf 'cn\njava11-cn\njava8-cn-alibaba\nupstream\n' | sort)
+expected=$(printf 'java11\njava8\njava8-go1.25\nupstream\n' | sort)
 actual=$(list_profile_names "$FIX_PROF" | sort)
 assert_eq "profile name set (order-independent)" "$actual" "$expected"
 
 echo "== apply_env_overrides =="
 export JAVA_VERSION=17
-out=$(printf 'USE_CN_MIRROR=1\nJAVA_VERSION=11\n' | apply_env_overrides)
+out=$(printf 'JAVA_VERSION=11\nGO_VERSION=1.25.0\n' | apply_env_overrides)
 assert_contains "override applied" "$out" "JAVA_VERSION=17"
-assert_contains "untouched key kept" "$out" "USE_CN_MIRROR=1"
+assert_contains "untouched key kept" "$out" "GO_VERSION=1.25.0"
 refuses "stale value gone" "$out" "JAVA_VERSION=11"
 unset JAVA_VERSION
 
@@ -61,26 +61,23 @@ echo "== expand_profile / resolve_build_args (needs mikefarah/yq) =="
 if ! command -v yq >/dev/null 2>&1; then
     echo "  skip: yq not installed (install mikefarah/yq to run these)"
 else
-    out=$(expand_profile java8-cn-alibaba "$FIX_PROF" "$FIX_AXES")
-    assert_contains "expands JAVA_VERSION=8"  "$out" "JAVA_VERSION=8"
-    assert_contains "expands USE_CN_MIRROR=1" "$out" "USE_CN_MIRROR=1"
-    assert_contains "expands MIRROR_SOURCE=aliyun" "$out" "MIRROR_SOURCE=aliyun"
+    out=$(expand_profile java8 "$FIX_PROF" "$FIX_AXES")
+    assert_contains "expands JAVA_VERSION=8" "$out" "JAVA_VERSION=8"
 
     # Regression: multi-fragment profile must emit each K=V on its own line,
     # not glued together. The previous `all+="$fragment"` (no trailing
-    # newline) produced `JAVA_VERSION=8USE_CN_MIRROR=1`, which assert_contains
-    # cannot catch (the glued line still *contains* `JAVA_VERSION=8`). Use an
-    # exact-match assertion comparing the full resolved output.
-    r=$(resolve_build_args v0.1-java8-cn-alibaba "$FIX_DIR" "$FIX_AXES")
-    expected_multi=$(printf 'JAVA_VERSION=8\nUSE_CN_MIRROR=1\nMIRROR_SOURCE=aliyun')
+    # newline) produced `JAVA_VERSION=8GO_VERSION=1.25.0`, which assert_contains
+    # cannot catch. Use an exact-match assertion on the full resolved output.
+    r=$(resolve_build_args v0.1-java8-go1.25 "$FIX_DIR" "$FIX_AXES")
+    expected_multi=$(printf 'JAVA_VERSION=8\nGO_VERSION=1.25.0')
     assert_eq "multi-fragment profile yields one line per axis (no glue)" \
         "$r" "$expected_multi"
 
     out=$(expand_profile upstream "$FIX_PROF" "$FIX_AXES")
     assert_empty "empty-profile fragment => no args" "$out"
 
-    r=$(resolve_build_args v0.1-java8-cn-alibaba "$FIX_DIR" "$FIX_AXES")
-    assert_contains "resolve composes fragment" "$r" "MIRROR_SOURCE=aliyun"
+    r=$(resolve_build_args v0.1-java8-go1.25 "$FIX_DIR" "$FIX_AXES")
+    assert_contains "resolve composes fragment" "$r" "GO_VERSION=1.25.0"
 
     r=$(resolve_build_args v0.1-upstream "$FIX_DIR" "$FIX_AXES")
     assert_empty "resolve default profile => no args" "$r"
@@ -89,7 +86,7 @@ else
     assert_empty "unmatched tag => default (no args)" "$r"
 
     export JAVA_VERSION=99
-    r=$(resolve_build_args v0.1-java11-cn "$FIX_DIR" "$FIX_AXES")
+    r=$(resolve_build_args v0.1-java11 "$FIX_DIR" "$FIX_AXES")
     assert_contains "env override wins over profile" "$r" "JAVA_VERSION=99"
     refuses "profile value not used when env set" "$r" "JAVA_VERSION=11"
     unset JAVA_VERSION
