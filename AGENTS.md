@@ -19,7 +19,7 @@
 - Main entrypoints are `make build`, `make lint`, `make test`; they are thin wrappers over `scripts/build.sh`, `scripts/lint.sh`, `scripts/test.sh`.
 - Build a single container; build variants are selected by the image tag (see docs/build-profiles.md):
   - `NAME=agent-claude-code-acp make build`                # default (upstream)
-  - `MIRROR=cn NAME=agent-claude-code-acp make build`      # CN mirrors (same tag)
+  - `MIRROR=cn NAME=agent-claude-code-acp make build`      # mainland mirrors (same tag)
   - `make profiles`                                        # list declared profiles
 - Tests are **opt-in per container**: an executable `tests/smoke.sh` makes `make test` and CI pick that container up automatically.
 - CI behavior mirrors local structure: `.github/workflows/ci.yml` discovers every `containers/*/Dockerfile` except underscore-prefixed dirs, runs hadolint on that container Dockerfile, builds `agent-sandbox/<name>:ci`, then reruns `tests/smoke.sh` with `TAG=ci SKIP_BUILD=1`.

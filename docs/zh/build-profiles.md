@@ -60,7 +60,7 @@ MIRROR=cn NAME=<name> make build                    # mainland mirrors (same tag
 
 ## 多架构（`PLATFORM`）
 
-`PLATFORM=linux/amd64,linux/arm64 NAME=<name> --registry <reg> make build` 通过 `docker buildx` 构建多架构。多架构需要 `--registry` 并推送（buildx 无法在本地 load 多于一个平台）。单架构构建照常 load 到本地。
+`PLATFORM=linux/amd64,linux/arm64 REGISTRY=<reg> NAME=<name> make build` 通过 `docker buildx` 构建多架构。多架构需要 `REGISTRY` 并推送（buildx 无法在本地 load 多于一个平台）。单架构构建照常 load 到本地。
 
 ## 依赖
 

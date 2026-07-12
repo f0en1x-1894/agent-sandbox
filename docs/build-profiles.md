@@ -63,8 +63,8 @@ A tag is `<version>-<profile>`. The split is found by **longest-suffix match**: 
 
 ## Multi-arch (`PLATFORM`)
 
-`PLATFORM=linux/amd64,linux/arm64 NAME=<name> --registry <reg> make build` builds
-multi-arch via `docker buildx`. Multi-arch requires `--registry` and pushes
+`PLATFORM=linux/amd64,linux/arm64 REGISTRY=<reg> NAME=<name> make build` builds
+multi-arch via `docker buildx`. Multi-arch requires `REGISTRY` and pushes
 (buildx cannot load >1 platform locally). Single-arch builds load locally as usual.
 
 ## Requirements

@@ -9,7 +9,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 
 FIX_DIR="$ROOT/tests/fixtures/build-profiles"
 FIX_PROF="$FIX_DIR/profiles.yaml"
-# Reserved for the yq-gated expand/resolve tests added in Task 2.
+# Reserved for the yq-gated expand/resolve tests.
 # shellcheck disable=SC2034
 FIX_AXES="$FIX_DIR/axes.yaml"
 
